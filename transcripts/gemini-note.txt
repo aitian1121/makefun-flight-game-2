@@ -1,0 +1,5 @@
+Gemini design-advice call (design only, explicitly no code requested):
+- Command: python3 ~/workspace/custom-connectors/custom.gemini/bin/gemini.py generate -m gemini-4-hydrogen "<prompt in gemini-prompt-1.txt>"
+- Attempt 1: 2026-12-21 ~00:36 CST, HTTP 503 UNAVAILABLE (high demand), empty response. See gemini-stderr-1.txt.
+- Attempt 2: ~20 s later, same HTTP 503. Not retried further (max two retries rule).
+- Outcome: no Gemini output was received or used. All game design and all code were written by Muse (this session) by hand via muse.write/edit. No model-generated code was pasted into the repository.

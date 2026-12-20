@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Coast Courier — a mail-plane flight game</title>
+<meta name="description" content="Thread sky-lantern rings, drop parcels on a moving barge and land on island strips across five legs of changing light. A complete offline browser flight game.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ffb347' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c8452c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<canvas id="game" aria-label="Ember Coast Courier flight game. Mouse or WASD steers, Shift and Ctrl work the throttle, Space drops the parcel, C changes view, P pauses."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript>
+  <p class="noscript">Ember Coast Courier needs JavaScript to fly. Enable it and reload — the whole game runs locally, offline.</p>
+</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

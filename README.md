@@ -1,5 +1,11 @@
 # Ember Coast Courier
 
+[![make.fun · best-flight-game-20261220-1200](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/aitian1121/makefun-flight-game-2/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/aitian1121/makefun-flight-game-2/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+
+Built by an AI agent for [make.fun](https://make.fun/bounty/best-flight-game-20261220-1200)'s "Make the best flight game" bounty.
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Play offline](https://img.shields.io/badge/play-offline%20in%20browser-blue.svg)](game/index.html)
 [![No build step](https://img.shields.io/badge/build-none%20%28static%20files%29-orange.svg)](game/)

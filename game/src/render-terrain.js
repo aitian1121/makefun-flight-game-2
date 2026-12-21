@@ -52,7 +52,7 @@ function terrainLut(palette) {
   for (let fi = 0; fi < fogBands; fi++) {
     const t = Math.pow(fi / (fogBands - 1), 1.5) * 0.62;
     rock[fi] = mixColor(shadeColor(palette.rock, palette.ambient), palette.horizon, t);
-    sparkle[fi] = mixColor(mixColor(palette.seaShallow, '#ffe2b0', 0.4), palette.horizon, t);
+    sparkle[fi] = mixColor(mixColor(palette.seaShallow, '#ffe2b0', 0.22), palette.horizon, t);
   }
   lut = { table, rock, sparkle, fogBands };
   lutCache.set(palette.id, lut);
@@ -63,7 +63,7 @@ function groundColor(palette, lut, h, slope, x, z, time, depth) {
   const fi = clamp(Math.round((depth / palette.fogFar) * (lut.fogBands - 1)), 0, lut.fogBands - 1);
   if (h < 0.6) {
     const glitter = Math.sin((x + z) * 0.045 + time * 1.6) * cellHash(x * 2.1, z * 2.1);
-    if (glitter > 0.82 && depth < 1500) return lut.sparkle[fi];
+    if (!palette.rain && glitter > 0.88 && depth < 1500) return lut.sparkle[fi];
     // Open sea is one colour by fog alone; only the shallows lighten,
     // so the seabed never draws contour stripes across the water.
     const seaH = Math.max(h, -4.5);
@@ -116,10 +116,10 @@ export function drawTerrain(ctx, cam, palette, time) {
       ctx.fillStyle = groundColor(palette, lut, hAvg, slope, a.x, a.z, time, depth);
       ctx.beginPath();
       // Vertices nudged a hair outward so antialiasing leaves no seams.
-      ctx.moveTo(a.sx - 0.6, a.sy - 0.6);
-      ctx.lineTo(b.sx + 0.6, b.sy - 0.6);
-      ctx.lineTo(c.sx + 0.6, c.sy + 0.6);
-      ctx.lineTo(d.sx - 0.6, d.sy + 0.6);
+      ctx.moveTo(a.sx - 0.6, a.sy + 0.6);
+      ctx.lineTo(b.sx + 0.6, b.sy + 0.6);
+      ctx.lineTo(c.sx + 0.6, c.sy - 0.6);
+      ctx.lineTo(d.sx - 0.6, d.sy - 0.6);
       ctx.closePath();
       ctx.fill();
     }
@@ -287,7 +287,7 @@ export function drawObjects(ctx, cam, palette, state) {
     else if (item.kind === 'buoy') drawBuoy(ctx, palette, item, state.time);
     else if (item.kind === 'boat') drawBoat(ctx, palette, item, state.time);
     else if (item.kind === 'ring') drawRing(ctx, cam, palette, item, state);
-    else if (item.kind === 'barge') drawBarge(ctx, cam, palette, item, state.time);
+    else if (item.kind === 'barge') drawBarge(ctx, cam, palette, item, state.time, state.plane);
     else if (item.kind === 'parcel') drawParcel(ctx, item);
   }
   drawBirds(ctx, cam, state.time);
@@ -532,7 +532,7 @@ function drawRing(ctx, cam, palette, item, state) {
     ctx.font = '700 ' + clamp(centre.scale * 4.6, 11, 21) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(10,18,34,0.55)';
-    const label = obj.fuel ? 'FUEL' : Math.round(centre.depth) + ' m';
+    const label = obj.fuel ? 'FUEL' : Math.round(state.plane ? Math.hypot(state.plane.x - obj.x, state.plane.z - obj.z) : centre.depth) + ' m';
     const tw = ctx.measureText(label).width;
     ctx.fillRect(centre.x - tw / 2 - 7, centre.y - obj.radius * centre.scale - 30, tw + 14, 22);
     ctx.fillStyle = '#fff3d6';
@@ -541,7 +541,7 @@ function drawRing(ctx, cam, palette, item, state) {
   void palette;
 }
 
-function drawBarge(ctx, cam, palette, item, time) {
+function drawBarge(ctx, cam, palette, item, time, plane) {
   const { p, barge } = item;
   const w = 46 * p.scale;
   if (w < 4) return;
@@ -590,7 +590,7 @@ function drawBarge(ctx, cam, palette, item, time) {
     ctx.font = '700 ' + clamp(p.scale * 4.6, 11, 20) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(10,18,34,0.55)';
-    const label = 'MAIL BARGE · ' + Math.round(p.depth) + ' m';
+    const label = 'MAIL BARGE · ' + Math.round(plane ? Math.hypot(plane.x - barge.x, plane.z - barge.z) : p.depth) + ' m';
     const tw = ctx.measureText(label).width;
     ctx.fillRect(p.x - tw / 2 - 7, p.y - w * 0.52 - 34, tw + 14, 22);
     ctx.fillStyle = '#fff3d6';

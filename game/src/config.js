@@ -88,7 +88,7 @@ export const PALETTES = [
   {
     id: 'night', label: 'Lantern night',
     skyTop: '#060d24', skyMid: '#12244d', skyLow: '#2c3f6e', horizon: '#5a6a9a',
-    sun: '#f4f0dc', sunGlow: 'rgba(220,228,255,0.4)', sunAzimuth: 1.8, sunHeight: 0.55,
+    sun: '#f4f0dc', sunGlow: 'rgba(220,228,255,0.4)', sunAzimuth: 1.8, sunHeight: 0.42,
     seaDeep: '#0d3354', seaShallow: '#164566', seaSparkle: 'rgba(255,220,160,0.5)',
     sand: '#b8a37e', grassLow: '#3d6b48', grassHigh: '#335e40', rock: '#544a42',
     peak: '#6e6258', fog: 'rgba(40,58,100,0.6)', fogFar: 2600,

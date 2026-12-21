@@ -183,16 +183,16 @@ function drawTape(ctx, x, y, w, h, value, step, label, unit, palette, dangerBelo
 
 function drawSpeedTape(ctx, cam, palette, plane) {
   const knots = plane.speed * 1.94;
-  drawTape(ctx, 22, cam.height / 2 - 132, 74, 264, knots, 20, 'AIRSPEED', 'KT', palette, 47);
+  drawTape(ctx, 22, cam.height / 2 - 160, 74, 264, knots, 20, 'AIRSPEED', 'KT', palette, 47);
 }
 
 function drawAltitudeTape(ctx, cam, palette, plane) {
   const feet = Math.max(0, plane.y * 3.28);
-  drawTape(ctx, cam.width - 96, cam.height / 2 - 132, 74, 264, feet, 200, 'ALTITUDE', 'FT', palette, null);
+  drawTape(ctx, cam.width - 96, cam.height / 2 - 160, 74, 264, feet, 200, 'ALTITUDE', 'FT', palette, null);
   // Vertical speed arrow
   const vy = plane.verticalSpeed;
   const x = cam.width - 59;
-  const y = cam.height / 2 + 152;
+  const y = cam.height / 2 + 124; // clear of the minimap below
   panel(ctx, x - 37, y - 15, 74, 32, 9);
   ctx.fillStyle = Math.abs(vy) > 9 ? '#ff8a75' : palette.hud;
   ctx.font = '800 14px system-ui, sans-serif';

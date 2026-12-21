@@ -21,7 +21,8 @@ export function drawSky(ctx, cam, palette, time, lightning) {
   grad.addColorStop(0.88, palette.skyLow);
   grad.addColorStop(1, palette.horizon);
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+  // Oversized so the bank roll in main.js never exposes a bare corner.
+  ctx.fillRect(-w * 0.5, -h * 0.5, w * 2, h * 2);
 
   // The far sea, before terrain detail takes over.
   const sea = ctx.createLinearGradient(0, hy, 0, h);
@@ -29,7 +30,7 @@ export function drawSky(ctx, cam, palette, time, lightning) {
   sea.addColorStop(0.25, palette.seaDeep);
   sea.addColorStop(1, palette.seaDeep);
   ctx.fillStyle = sea;
-  ctx.fillRect(0, hy, w, h - hy);
+  ctx.fillRect(-w * 0.5, hy, w * 2, h - hy + h * 0.5);
 
   if (palette.stars > 0) drawStars(ctx, cam, palette, time);
   drawSun(ctx, cam, palette, hy);
@@ -37,7 +38,7 @@ export function drawSky(ctx, cam, palette, time, lightning) {
 
   if (lightning > 0) {
     ctx.fillStyle = 'rgba(230,238,255,' + (lightning * 0.35).toFixed(3) + ')';
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(-w * 0.5, -h * 0.5, w * 2, h * 2);
   }
 }
 

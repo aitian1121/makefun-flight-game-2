@@ -96,6 +96,7 @@ function startLeg(legIndex, carryHull) {
   state.serviced = false;
   state.scoreAtLegStart = state.score;
   state.mode = 'flying';
+  input.resetMouseSteer();
   snapCamera(cam, state.plane, state.view);
   popup(leg.name + ' — ' + leg.from + ' to ' + leg.to, '#ffe9c4');
 }
@@ -171,7 +172,7 @@ function handleAction(action) {
   }
   if (action === 'pause') {
     if (state.mode === 'flying') state.mode = 'paused';
-    else if (state.mode === 'paused') state.mode = 'flying';
+    else if (state.mode === 'paused') { state.mode = 'flying'; input.resetMouseSteer(); }
     else if (state.mode === 'help') state.mode = state.helpFrom;
     return;
   }
@@ -216,7 +217,7 @@ function clickButton() {
   if (hit.id === 'fly' || hit.id === 'fly-again') startRun();
   else if (hit.id === 'help') { state.helpFrom = state.mode === 'paused' ? 'paused' : 'title'; state.mode = 'help'; }
   else if (hit.id === 'close-help') state.mode = state.helpFrom;
-  else if (hit.id === 'resume') state.mode = 'flying';
+  else if (hit.id === 'resume') { state.mode = 'flying'; input.resetMouseSteer(); }
   else if (hit.id === 'next-leg') nextLeg();
   else if (hit.id === 'retry-leg') retryLeg();
   else if (hit.id === 'quit-title') {
@@ -437,17 +438,19 @@ function render() {
   state.mouseYpx = (input.mouseClientY || -1) * scaleY;
 
   followAircraft(cam, state.plane, state.view, state.frozen ? 0 : 1 / 60);
-  drawSky(ctx, cam, palette, state.time, state.lightning);
 
-  // The world rolls gently against the bank; the HUD stays level.
+  // Sky and world roll together against the bank; rain, grade and the
+  // HUD stay level outside this block.
   ctx.save();
   ctx.translate(cam.width / 2, cam.height / 2);
   ctx.rotate(-state.plane.bank * 0.3);
   ctx.translate(-cam.width / 2, -cam.height / 2);
+  drawSky(ctx, cam, palette, state.time, state.lightning);
   drawTerrain(ctx, cam, palette, state.time);
   const obj = currentObjective(state.mission);
   drawRunways(ctx, cam, palette, state.time, obj && obj.type === 'land' ? obj.runwayId : null);
   drawObjects(ctx, cam, palette, {
+    plane: state.plane,
     mission: state.mission,
     time: state.time,
     parcels: state.parcels,
@@ -497,11 +500,13 @@ function applyShotPreset(name) {
     state.time = 18;
   } else if (name === 'storm') {
     state.mission = makeMission(3);
+    state.mission.objectiveIndex = 3; // parcel drop on the mail barge
     state.mission.elapsed = 88;
     state.score = 2860;
-    state.plane = makePlane({ x: 968, y: 242, z: 2042, heading: -0.52, speed: 61, throttle: 0.86 });
-    state.plane.bank = -0.48;
-    state.plane.pitch = 0.04;
+    state.view = 'cockpit';
+    state.plane = makePlane({ x: -940, y: 120, z: 2400, heading: 1.48, speed: 55, throttle: 0.8 });
+    state.plane.bank = 0.3;
+    state.plane.pitch = -0.25;
     state.plane.fuel = 58;
     state.plane.hull = 74;
     state.mode = 'flying';
@@ -531,6 +536,7 @@ if (shotName) applyShotPreset(shotName);
 
 let lastStamp = performance.now();
 function frame(stamp) {
+  input.flying = state.mode === 'flying';
   const dt = clamp((stamp - lastStamp) / 1000, 0, 0.05);
   lastStamp = stamp;
   for (const action of input.takeQueued()) handleAction(action);

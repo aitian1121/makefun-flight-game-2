@@ -10,7 +10,8 @@ export function makeInput(canvas) {
     keys,
     mouseX: 0.5,       // normalised 0..1 across the canvas
     mouseY: 0.5,
-    mouseSteer: false, // becomes true once the mouse has moved
+    mouseSteer: false, // true only after the mouse moves while flying
+    flying: false,     // main.js mirrors the mode here each frame
     queued: [],        // one-shot actions: 'drop', 'pause', 'confirm', ...
     bank: 0,
     pitch: 0,
@@ -29,9 +30,14 @@ export function makeInput(canvas) {
     NumpadEnter: 'confirm',
   };
 
+  const STEER_KEYS = ['KeyA', 'KeyD', 'KeyW', 'KeyS',
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
   window.addEventListener('keydown', (event) => {
     if (event.repeat) return;
     keys.add(event.code);
+    // A steering key hands control to the keyboard until the mouse
+    // deliberately moves again, so a parked cursor cannot grab the yoke.
+    if (STEER_KEYS.includes(event.code)) input.mouseSteer = false;
     const action = KEY_ACTIONS[event.code];
     if (action) input.queued.push(action);
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
@@ -41,11 +47,21 @@ export function makeInput(canvas) {
   window.addEventListener('keyup', (event) => keys.delete(event.code));
   window.addEventListener('blur', () => keys.clear());
 
+  let lastMouseClientX = null;
+  let lastMouseClientY = null;
   canvas.addEventListener('mousemove', (event) => {
     const rect = canvas.getBoundingClientRect();
     input.mouseX = clamp((event.clientX - rect.left) / rect.width, 0, 1);
     input.mouseY = clamp((event.clientY - rect.top) / rect.height, 0, 1);
-    input.mouseSteer = true;
+    // Only a real move during flight engages mouse steering; moving or
+    // clicking on menus (e.g. FLY at lower left) must not lock it on.
+    if (input.flying && lastMouseClientX !== null &&
+        Math.hypot(event.clientX - lastMouseClientX,
+                   event.clientY - lastMouseClientY) > 3) {
+      input.mouseSteer = true;
+    }
+    lastMouseClientX = event.clientX;
+    lastMouseClientY = event.clientY;
     input.mouseClientX = event.clientX - rect.left;
     input.mouseClientY = event.clientY - rect.top;
   });
@@ -82,6 +98,10 @@ export function makeInput(canvas) {
     input.pitch = pitch;
     input.throttle = throttle;
     return input;
+  };
+
+  input.resetMouseSteer = function resetMouseSteer() {
+    input.mouseSteer = false;
   };
 
   input.takeQueued = function takeQueued() {

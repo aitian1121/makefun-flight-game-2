@@ -1,0 +1,60 @@
+### 总评
+
+源码骨架很干净（14 个职责单一的零依赖模块、5 套光影调色板、双视角、WebAudio 合成），看源码大纲相当加分；但**现有 4 张截图正中存在 2 个肉眼级渲染硬伤**，在“截图 + 源码大纲”两两对比中极易丢分。以下 7 条均在 2 小时内可低风险落地，按性价比排序：
+
+---
+
+### 按性价比排序的改进项（预计总计 ≤ 2 小时）
+
+#### 1. 【画面 / Bug】地形接缝正负号写反 + 暴风雨海面“砖块浪花”（约 15 分钟）
+- **证据**：[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L117-L120)、[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L65-L66)；4 张截图全图海面/草坡密布平行条纹裂缝，[3-storm.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/3-storm.jpg) 海面出现大片灰白矩形块。
+- **改法**：`a/b` 是近端（`sy` 更大，屏幕下方），`c/d` 是远端（`sy` 更小），原代码 `a.sy - 0.6` / `c.sy + 0.6` 把每个网格纵向**向内缩了 1.2px**，直接改为外扩（按 `a.sy >= d.sy` 判断方向外扩 `0.6`）；海面 `lut.sparkle` 降低对比度或在 `palette.rain` 时关闭。
+- **提升**：改几个符号即可消除 4 张截图最刺眼的“扫描线裂缝”与“海面砖块”，画面瞬间丝滑。
+- **风险**：极低。
+
+#### 2. 【画面 / Bug】天空未随世界滚转，地平线撕裂错位（约 20 分钟）
+- **证据**：[main.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/main.js#L440-L446)、[render-sky.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-sky.js#L14-L35)；[1-cover.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/1-cover.jpg)、[2-title.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/2-title.jpg)、[3-storm.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/3-storm.jpg) 中海面网格斜着戳进水平天空里。
+- **改法**：把 `drawSky` 移入 `ctx.rotate(-state.plane.bank * 0.3)` 块内，并将天空/远海 `fillRect` 范围向四周外扩约 `±0.5w / ±0.5h`（覆盖最大约 18° 滚转四角）。
+- **提升**：直接根治封面、标题、暴风雨 3 张图最显眼的 3D 透视穿帮。
+- **风险**：低；注意 `drawRain`/`drawGrade`/`drawHud` 仍保持在旋转外。
+
+#### 3. 【画面 / 评审展示】HUD 穿帮三连 + 重拍高信息量截图（约 30 分钟）
+- **证据**：
+  - 720p 下右下小地图（`y=508`）直接压住高度带下方升降率 VSI 框（`y=497..529`）：[render-hud.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-hud.js#L192-L203) vs [render-hud.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-hud.js#L260-L262)（[1-cover.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/1-cover.jpg) 右下可见半截黑框）。
+  - 左上目标距离算飞机 2D 距（`189 m`），3D 环/驳船标签却用相机 `depth`（`218 m`），同屏打架：[render-hud.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-hud.js#L129) vs [render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L394)。
+  - [4-victory.jpg](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/screenshots/4-victory.jpg) 顶部弯月被切半：[render-sky.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-sky.js#L66)（`night` 的 `sunHeight=0.55` 过高）；且 4 张图里 2 张雷同（都是追尾飞第 1 个环），**完全没展示已实现的座舱仪表盘、邮轮空投瞄准圈**（[shots.json](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/shots.json)）。
+- **改法**：VSI 框移到高度带上方或缩短高度带高度避免压图；3D 标签统一用 `plane` 距离；调低夜间月亮 `sunHeight` 至 `0.42`；调整 `shots.json` 预设，至少用 1 张图展示**座舱视角或暴风雨邮轮空投**（如 `3-storm` 切座舱或对准邮轮+落点圈）。
+- **提升**：消除截图细节破绽，同时把源码里最值钱的“双视角+空投机制”直接晒给评委。
+- **风险**：低；重拍后检查单张 ≤ 256 KiB（[main.ts](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/main.ts#L31)）。
+
+#### 4. 【手感 / Bug】点按钮开局后鼠标操控锁死，键盘玩家直接左翻失控（约 10 分钟）
+- **证据**：[input.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/input.js#L43-L50)、[input.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/input.js#L66-L75)、[screens.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/screens.js#L76)。
+- **改法**：标题页 `FLY THE MAIL RUN` 在左下方，鼠标点击后 `mouseSteer` 永久为 `true`，键盘玩家一松按键就会因鼠标停在左侧瞬间满舵左滚+抬头。改为：`startLeg`/恢复飞行及按下方向键时重置 `mouseSteer = false`，仅在 `flying` 状态鼠标移动超过阈值时开启。
+- **提升**：解决首次试玩最致命的操控错觉。
+- **风险**：极低。
+
+#### 5. 【Bug】跑道与天空环任一顶点出近裁剪面就整块消失（约 25 分钟）
+- **证据**：[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L143)（`corners.some(c => !c)`）、[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L342)（`points.some(p => !p)`）。
+- **改法**：跑道长 300m，五边进近时近端刚过镜头就会整条消失。改为沿跑道纵向拆 6~8 段分别投影绘制（只跳过单段越界），环同理跳过近裁剪点或按可见段连线。
+- **提升**：修复降落接地前“跑道在机轮下消失”和穿环前“环突然闪没”的核心实玩 Bug。
+- **风险**：低，纯绘制分段不改碰撞。
+
+#### 6. 【关卡】降落阶段缺 3D 进近引导 + Leg 1 终环偏航（约 15 分钟）
+- **证据**：[missions.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/missions.js#L30-L35)（第 5 环到 `Lantern Strip` 航向差约 `0.59 rad` > 落地容差 `0.42 rad`）；[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L132-L204) 激活跑道仅有边缘灯、无远距光柱/下滑引导。
+- **改法**：当当前目标是 `land` 时，给目标跑道两端加青色垂直信标柱与 2 个进近引导框；微调 Leg 1 第 5 环位置对准跑道延长线。
+- **提升**：降低寻道与对准门槛，降落收官更爽快。
+- **风险**：低（只微调坐标与视觉提示）。
+
+#### 7. 【性能】地形网格每帧空转分配 ~8,000 临时对象（约 15 分钟）
+- **证据**：[render-terrain.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/render-terrain.js#L90-L104)（`76×53` 顶点每帧 `new` 2 个对象，违背 [projection.js](file:///home/hatch/workspace/goals/make-fun-free-coding-bounty/hidden_files/flightgame2/repo/game/src/projection.js#L44) 的复用设计）。
+- **改法**：预分配静态 `verts` 缓冲与复用单 `scratch` 对象，远距步长 `1.065 → 1.075`（减少 ~25% 绘制调用）。
+- **提升**：消除 GC 抖动，低配机帧率更稳，源码大纲更严谨。
+- **风险**：极低。
+
+---
+
+### 明确结论
+
+**不要保现版，果断改 1–5 条（约 100 分钟，含重拍截图）；若有余力顺手收 6–7 条。**
+
+理由很直接：评委做两两对比时，第一眼先看 4 张截图、再扫源码大纲。现版源码大纲已经很强，但**第 1、2 条两个几行代码就能修掉的渲染 Bug 直接毁掉了封面和主图的第一印象**，第 3 条补齐 HUD 穿帮并把座舱/空投亮点放进截图，第 4、5 条堵死开局操控与降落消失两个硬 Bug。花 ~1.5 小时改完 1–5，胜率提升远大于改动风险。
